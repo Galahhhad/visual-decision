@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>方案决策板 · 平台运营数据看板</title>
+<style>
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-subtle: #f1f3f6;
+  --border: #dfe3ea;
+  --border-strong: #b9c2d0;
+  --text: #151922;
+  --text-dim: #556070;
+  --accent: #2563eb;
+  --accent-soft: #eff5ff;
+  --accent-border: #93bbfd;
+  --ok: #15803d;
+  --ok-soft: #ecfdf3;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --risk: #b91c1c;
+  --risk-soft: #fef2f2;
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+[data-theme="dark"] {
+  --bg: #0e1117;
+  --surface: #161b22;
+  --surface-subtle: #1c222b;
+  --border: #2a323f;
+  --border-strong: #445063;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --accent: #58a6ff;
+  --accent-soft: #13233a;
+  --accent-border: #2d5a9e;
+  --ok: #3fb950;
+  --ok-soft: #10261a;
+  --warn: #d29922;
+  --warn-soft: #2b210e;
+  --risk: #f85149;
+  --risk-soft: #2e1416;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.6;
+  padding-bottom: 104px;
+}
+.wrap {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 24px 18px 20px;
+}
+.page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+.lead { margin: 0; color: var(--text-dim); font-size: 14px; max-width: 78ch; }
+.context-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctx-pill {
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.ctx-pill strong { color: var(--text); font-weight: 600; }
+
+.progress-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 13px;
+  text-decoration: none;
+}
+.nav-item:hover { border-color: var(--border-strong); color: var(--text); }
+.nav-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); }
+.nav-item.is-done { border-color: var(--accent-border); background: var(--accent-soft); color: var(--text); }
+.nav-item.is-done .nav-dot { background: var(--accent); }
+.nav-item.has-reject .nav-dot { background: var(--risk); }
+
+.decision-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.card-title-wrap { display: flex; align-items: baseline; gap: 10px; }
+.d-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.decision-card h2 { margin: 0; font-size: 18px; line-height: 1.35; }
+.mode-tag {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text-dim);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.concept-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+.concept-label {
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.concept-box p { margin: 0; color: var(--text); }
+.concept-box code {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.diagram-stage {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  padding: 12px 12px 10px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+}
+.diagram-stage svg { width: 100%; height: auto; display: block; }
+.diagram-stage svg g[data-for] { transition: opacity 0.2s ease; }
+.diagram-stage svg g.is-dimmed { opacity: 0.22; }
+.diagram-caption {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.8px;
+  color: var(--text-dim);
+}
+.diagram-caption strong { color: var(--text); }
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.option-card {
+  text-align: left;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 9px;
+  padding: 13px 14px;
+  cursor: pointer;
+  color: var(--text);
+  font-family: inherit;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.option-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+.option-card.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+.opt-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.opt-radio-row { display: flex; align-items: center; gap: 8px; }
+.opt-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.option-card.is-selected .opt-check { border-color: var(--accent); background: var(--accent); }
+.option-card.is-selected .opt-check::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+.opt-title { font-weight: 700; font-size: 14px; line-height: 1.3; }
+.badge { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+.badge-rec { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+.badge-ok { background: var(--ok-soft); color: var(--ok); }
+.badge-warn { background: var(--warn-soft); color: var(--warn); }
+.opt-desc { font-size: 13px; color: var(--text-dim); margin: 0; }
+.opt-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.metric-chip { font-size: 11.5px; padding: 2px 7px; border-radius: 5px; background: var(--surface-subtle); color: var(--text-dim); }
+.metric-chip.ok { background: var(--ok-soft); color: var(--ok); }
+.metric-chip.warn { background: var(--warn-soft); color: var(--warn); }
+.metric-chip.risk { background: var(--risk-soft); color: var(--risk); }
+
+/* Assumptions Check (Intuitive 2-State Toggle) */
+.assumptions-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: var(--warn-soft);
+}
+.assumptions-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--warn);
+  margin-bottom: 9px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.assumptions-title span { font-weight: 400; color: var(--text-dim); font-size: 12px; }
+.assumption-list { display: flex; flex-direction: column; gap: 8px; }
+.assumption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.assumption-row.is-rejected {
+  border-color: var(--risk);
+  background: var(--risk-soft);
+}
+.assumption-text {
+  flex: 1;
+  color: var(--text);
+  line-height: 1.5;
+}
+.assumption-row.is-rejected .assumption-text {
+  color: var(--risk);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.2px;
+}
+.assumption-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--surface-subtle);
+}
+.toggle-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+.toggle-btn + .toggle-btn { border-left: 1px solid var(--border); }
+.toggle-btn.is-active-ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.toggle-btn.is-active-no {
+  background: var(--risk);
+  color: #ffffff;
+}
+@media (max-width: 640px) {
+  .assumption-row { flex-direction: column; align-items: flex-start; }
+}
+
+.note-row { display: flex; flex-direction: column; gap: 4px; }
+.note-row label { font-size: 12px; color: var(--text-dim); }
+.note-input {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+}
+.note-input:focus { border-color: var(--accent); background: var(--surface); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { filter: brightness(1.06); background: var(--accent); border-color: var(--accent); }
+.btn-primary.is-copied { background: var(--ok); border-color: var(--ok); }
+
+.global-note-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+}
+.global-note-card h3 { margin: 0 0 8px; font-size: 14.5px; }
+
+.sticky-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+  z-index: 40;
+}
+.sticky-inner {
+  max-width: 1020px;
+  margin: 0 auto;
+  padding: 11px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.progress-meta { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.progress-pill {
+  font-family: var(--mono);
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+.progress-pill.is-all { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.sticky-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 60;
+}
+.modal-backdrop.is-open { display: flex; }
+.modal-box {
+  width: 100%;
+  max-width: 680px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 82vh;
+}
+.modal-head { display: flex; justify-content: space-between; align-items: center; }
+.modal-head h3 { margin: 0; font-size: 15.5px; }
+.preview-pre {
+  margin: 0;
+  padding: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 12.2px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 50vh;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="page-header">
+    <div class="header-top">
+      <div class="eyebrow">VISUAL DECISION BOARD · AI 研发中台运营数据看板 · 4 项决策</div>
+      <div class="header-actions">
+        <button class="btn" id="btn-apply-rec" type="button">按 AI 推荐预填未选项</button>
+        <button class="btn" id="btn-theme" type="button">切换深色模式</button>
+      </div>
+    </div>
+    <h1>拍板运营看板的 4 个架构与边界分叉</h1>
+    <p class="lead">
+      每题先用图讲清<strong>机制差异</strong>，再把 AI 推荐背后的<strong>隐含假设</strong>摊开核对。点击卡片可实时联动图示，选完点击底部按钮即可复制结构化决策回传 Agent。
+    </p>
+    <div class="context-strip">
+      <span class="ctx-pill"><strong>覆盖范围：</strong>6 大业务域（用户 / AI 能力 / API Key / 工具管控 / 凭证托管 / CLI）</span>
+      <span class="ctx-pill"><strong>现状：</strong>90%+ 指标已有现成数据表可直接聚合</span>
+      <span class="ctx-pill"><strong>已有页面：</strong>/overview（治理总览）与 /gateway/metrics（单点网关监控）</span>
+    </div>
+  </header>
+
+  <nav class="progress-nav" aria-label="决策进度导航">
+    <a class="nav-item" href="#d1" data-nav="d1"><span class="nav-dot"></span>D1 权限与数据范围</a>
+    <a class="nav-item" href="#d2" data-nav="d2"><span class="nav-dot"></span>D2 2 处历史数据缺口</a>
+    <a class="nav-item" href="#d3" data-nav="d3"><span class="nav-dot"></span>D3 聚合与前端架构</a>
+    <a class="nav-item" href="#d4" data-nav="d4"><span class="nav-dot"></span>D4 控制台入口位置</a>
+  </nav>
+
+  <!-- D1 -->
+  <section class="decision-card" id="d1" data-decision="d1">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="d-num">D1</span>
+        <h2>运营看板只给平台管理员看全量，还是让项目管理员按管辖范围分权看？</h2>
+      </div>
+      <span class="mode-tag">单选</span>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-label">先说人话 · 为什么这个选择决定一半开发量</div>
+      <p>
+        平台里很多数据（如 <code>user_api_keys</code> 个人密钥、<code>user_credentials</code> 个人凭证、CLI 设备）只挂在<strong>用户</strong>身上，不直接带 <code>project_id</code>。若允许项目管理员只看自己项目，就必须新增「跨范围权限裁剪层」，且一人跨多项目时容易出现归属口径扯皮。
+      </p>
+    </div>
+
+    <div class="diagram-stage">
+      <svg viewBox="0 0 880 185" aria-label="权限范围与查询链路对比">
+        <defs>
+          <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/>
+          </marker>
+          <marker id="arr1-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+        <rect x="16" y="24" width="150" height="52" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+        <text x="91" y="47" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">超管 / 平台管理员</text>
+        <text x="91" y="65" text-anchor="middle" font-size="11" fill="var(--text-dim)">看全平台聚合</text>
+
+        <g data-for="d1-scoped">
+          <rect x="16" y="106" width="150" height="52" rx="8" fill="var(--surface)" stroke="var(--warn)" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="91" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">项目 / 范围管理员</text>
+          <text x="91" y="147" text-anchor="middle" font-size="11" fill="var(--warn)">按所管项目动态裁剪</text>
+        </g>
+
+        <g data-for="d1-admin">
+          <line x1="166" y1="50" x2="650" y2="50" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arr1-hot)"/>
+          <rect x="330" y="34" width="180" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
+          <text x="420" y="53" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent)">单权限校验 · 直查全表</text>
+        </g>
+
+        <g data-for="d1-scoped">
+          <line x1="166" y1="132" x2="275" y2="132" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr1)"/>
+          <rect x="280" y="96" width="290" height="72" rx="8" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+          <text x="425" y="120" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--warn)">新增：跨范围权限裁剪层</text>
+          <text x="425" y="140" text-anchor="middle" font-size="11.5" fill="var(--text-dim)">需逐表拼接 scope 过滤 + 屏蔽无归属个人指标</text>
+          <text x="425" y="157" text-anchor="middle" font-size="11" fill="var(--risk)">风险：多项目成员行为归属歧义</text>
+          <line x1="570" y1="132" x2="650" y2="95" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr1)"/>
+        </g>
+
+        <rect x="658" y="28" width="204" height="126" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+        <text x="760" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">15+ 业务数据表</text>
+        <text x="760" y="78" text-anchor="middle" font-size="11.5" fill="var(--ok)">● 带 project_id：工具 / 任务</text>
+        <text x="760" y="100" text-anchor="middle" font-size="11.5" fill="var(--warn)">● 仅挂 user_id：Key / CLI / 凭证</text>
+        <text x="760" y="122" text-anchor="middle" font-size="11.5" fill="var(--text-dim)">● 页面仍支持按项目做下钻筛选</text>
+      </svg>
+      <p class="diagram-caption" data-caption="d1">
+        <strong>点击下方选项查看链路差异：</strong>选「仅超管可见」会直接省掉黄色裁剪层，避免多对多归属口径失真。
+      </p>
+    </div>
+
+    <div class="options-grid">
+      <button type="button" class="option-card" data-option="d1-admin" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 A：仅超管 / 平台管理员可见全平台</span></div>
+          <span class="badge badge-ok">最轻量</span>
+        </div>
+        <p class="opt-desc">单一权限点控制访问；页面内仍可按组织/项目筛选，无 project_id 的个人指标直接标注「全平台口径」。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">开发量低</span>
+          <span class="metric-chip ok">零口径失真</span>
+          <span class="metric-chip ok">日后易扩分权</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d1-scoped" data-rec="true">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 B：超管看全平台 + 项目管理员看所管范围</span></div>
+          <span class="badge badge-rec">原 AI 推荐</span>
+        </div>
+        <p class="opt-desc">下放运营数据给各项目负责人自助查看，后端需为每个端点实现基于权限范围的数据裁剪与卡片隐藏。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip warn">开发量 +60%</span>
+          <span class="metric-chip risk">个人行为归属易歧义</span>
+          <span class="metric-chip">面向更多角色</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="assumptions-box">
+      <div class="assumptions-title">
+        核对 AI 隐含假设 <span>默认「✓ 成立」，若与你的真实业务不符，请点右侧「✕ 不成立」</span>
+      </div>
+      <div class="assumption-list">
+        <div class="assumption-row" data-assumption-decision="d1" data-assumption-text="AI 原推荐分权裁剪是假设各项目负责人近期有强烈的自助看报表诉求">
+          <span class="assumption-text">AI 原推荐「分权裁剪」的前提：<strong>各项目负责人近期有强烈的自助看报表诉求</strong>（若目前主要是平台团队看推广进度，方案 A 更优）。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+        <div class="assumption-row" data-assumption-decision="d1" data-assumption-text="按项目筛选时，个人 Key / CLI 卡片显示「全平台口径」可以接受">
+          <span class="assumption-text">假设：<strong>按项目筛选时，个人 Key / CLI 卡片显示「全平台口径」可以接受</strong>，无需强行拆分归属。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-row">
+      <label for="note-d1">补充隐藏背景 / 自定义要求（可选）</label>
+      <input class="note-input" id="note-d1" data-note="d1" placeholder="例如：业务方项目经理近期并没有自助查看诉求，优先轻量上线...">
+    </div>
+  </section>
+
+  <!-- D2 -->
+  <section class="decision-card" id="d2" data-decision="d2">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="d-num">D2</span>
+        <h2>Web 登录每日 DAU 和 Skill 下载量缺流水，本期顺手补埋点吗？</h2>
+      </div>
+      <span class="mode-tag">单选</span>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-label">先说人话 · 为什么现有数据库画不出这两条曲线</div>
+      <p>
+        企业统一登录（SSO）目前只做 <code>UPDATE users SET last_login_at = now()</code>——新登录会<strong>覆盖</strong>旧时间，历史每日记录已丢失；Skill 包下载接口 <code>/api/v1/packages/skills/*</code> 尚未记审计日志。补埋点不建新表，直接往现有 <code>audit_events</code> 表多写 2 种事件即可。
+      </p>
+    </div>
+
+    <div class="diagram-stage">
+      <svg viewBox="0 0 880 170" aria-label="数据缺口与埋点对比">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/>
+          </marker>
+          <marker id="arr2-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)"/>
+          </marker>
+        </defs>
+        <rect x="16" y="45" width="165" height="78" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+        <text x="98" y="75" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">用户行为发生</text>
+        <text x="98" y="96" text-anchor="middle" font-size="11.5" fill="var(--text-dim)">SSO 登录 / 下载 Skill</text>
+
+        <line x1="181" y1="68" x2="290" y2="48" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr2)"/>
+        <rect x="296" y="20" width="235" height="54" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+        <text x="413" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">现有逻辑：只覆盖 last_login_at</text>
+        <text x="413" y="61" text-anchor="middle" font-size="11" fill="var(--risk)">历史每日记录丢失 · Skill 无记录</text>
+
+        <g data-for="d2-track">
+          <line x1="181" y1="100" x2="290" y2="122" stroke="var(--ok)" stroke-width="2.2" marker-end="url(#arr2-ok)"/>
+          <rect x="296" y="96" width="235" height="54" rx="8" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.6"/>
+          <text x="413" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ok)">新增：复用 audit_events 落流水</text>
+          <text x="413" y="137" text-anchor="middle" font-size="11" fill="var(--text-dim)">零建表 · 零迁移 · 约 20 行代码</text>
+          <line x1="531" y1="123" x2="625" y2="123" stroke="var(--ok)" stroke-width="2" marker-end="url(#arr2-ok)"/>
+          <rect x="632" y="96" width="228" height="54" rx="8" fill="var(--surface)" stroke="var(--ok)" stroke-width="1.5"/>
+          <text x="746" y="119" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">上线日起拥有完整日趋势</text>
+          <text x="746" y="137" text-anchor="middle" font-size="11" fill="var(--text-dim)">图表注明「自上线日起累计」</text>
+        </g>
+
+        <g data-for="d2-readonly">
+          <line x1="531" y1="47" x2="625" y2="47" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <rect x="632" y="20" width="228" height="54" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <text x="746" y="43" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--text)">仅展示“活跃调用用户趋势”</text>
+          <text x="746" y="61" text-anchor="middle" font-size="11" fill="var(--text-dim)">严格零侵入现有写链路</text>
+        </g>
+      </svg>
+      <p class="diagram-caption" data-caption="d2">
+        <strong>机制说明：</strong>补埋点直接复用现有审计表，不改任何数据库 Schema；仅上线前的历史天无法补齐。
+      </p>
+    </div>
+
+    <div class="options-grid">
+      <button type="button" class="option-card" data-option="d2-track" data-rec="true">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 A：存量数据出完整看板 + 顺手补 2 处轻埋点</span></div>
+          <span class="badge badge-rec">AI 推荐</span>
+        </div>
+        <p class="opt-desc">不建新表，在登录和下载入口各加一条异步审计记录；历史天用调用 DAU 替代，上线日起补全完整曲线。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">零建表迁移</span>
+          <span class="metric-chip ok">越早补越早攒数据</span>
+          <span class="metric-chip">改动约 20 行</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d2-readonly" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 B：严格只读现有库，不碰任何写逻辑</span></div>
+          <span class="badge badge-ok">零写风险</span>
+        </div>
+        <p class="opt-desc">不修改 SSO 登录和下载接口，看板暂不展示 Web 登录日曲线与 Skill 下载量。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">绝对零侵入</span>
+          <span class="metric-chip warn">后续要看还得再发版补埋点</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="assumptions-box">
+      <div class="assumptions-title">
+        核对 AI 隐含假设 <span>默认「✓ 成立」，若与你的真实业务不符，请点右侧「✕ 不成立」</span>
+      </div>
+      <div class="assumption-list">
+        <div class="assumption-row" data-assumption-decision="d2" data-assumption-text="往现有 audit_events 写入登录与下载事件，写入量温和、不会拖慢审计页查询">
+          <span class="assumption-text">假设：往现有 <code>audit_events</code> 写入登录与下载事件，<strong>写入量温和、不会拖慢审计页查询</strong>。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+        <div class="assumption-row" data-assumption-decision="d2" data-assumption-text="接受 Web 登录趋势从上线日开始累计，无需离线回填网关日志">
+          <span class="assumption-text">假设：<strong>可以接受“上线日起累计”</strong>，不需要额外写脚本去网关日志捞历史登录记录。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-row">
+      <label for="note-d2">补充隐藏背景 / 自定义要求（可选）</label>
+      <input class="note-input" id="note-d2" data-note="d2" placeholder="例如：把 SDK 包下载也顺手一起埋点...">
+    </div>
+  </section>
+
+  <!-- D3 -->
+  <section class="decision-card" id="d3" data-decision="d3">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="d-num">D3</span>
+        <h2>后端聚合与前端布局怎么架构？（性能、复杂度与演进取舍）</h2>
+      </div>
+      <span class="mode-tag">单选</span>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-label">先说人话 · 三个方案到底差在哪里</div>
+      <p>
+        数据散落在 15+ 张业务表里。<strong>分域懒加载（A）</strong>是切哪个 Tab 才查哪块、加 60 秒缓存；<strong>单页大屏（B）</strong>是一次全查完平铺一页，最慢的表会拖死首屏；<strong>预聚合表（C）</strong>是定时把历史天算好存进新表，查询极快但需维护“今日实时 + 历史汇总”的双口径拼接。
+      </p>
+    </div>
+
+    <div class="diagram-stage">
+      <svg viewBox="0 0 880 220" aria-label="三种架构数据流对比">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/>
+          </marker>
+          <marker id="arr3-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+          </marker>
+        </defs>
+
+        <g data-for="d3-a">
+          <rect x="14" y="14" width="852" height="58" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="32" y="39" font-size="13" font-weight="700" fill="var(--accent)">方案 A · 分域懒加载</text>
+          <text x="32" y="57" font-size="11" fill="var(--text-dim)">推荐 · 6 个独立 Tab</text>
+
+          <rect x="200" y="25" width="150" height="36" rx="6" fill="var(--accent-soft)" stroke="var(--accent-border)"/>
+          <text x="275" y="47" text-anchor="middle" font-size="11.5" fill="var(--text)">点哪 Tab 查哪 API</text>
+          <line x1="350" y1="43" x2="395" y2="43" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr3-hot)"/>
+
+          <rect x="400" y="25" width="130" height="36" rx="6" fill="var(--ok-soft)" stroke="var(--ok)"/>
+          <text x="465" y="47" text-anchor="middle" font-size="11.5" fill="var(--ok)">60s 内存缓存</text>
+          <line x1="530" y1="43" x2="575" y2="43" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr3-hot)"/>
+
+          <rect x="580" y="25" width="130" height="36" rx="6" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+          <text x="645" y="47" text-anchor="middle" font-size="11.5" fill="var(--text)">SQL 直查该域表</text>
+          <text x="726" y="47" font-size="11.5" font-weight="600" fill="var(--ok)">零新表 · 互不阻塞</text>
+        </g>
+
+        <g data-for="d3-b">
+          <rect x="14" y="82" width="852" height="58" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <text x="32" y="107" font-size="13" font-weight="700" fill="var(--text)">方案 B · 单页长卷大屏</text>
+          <text x="32" y="125" font-size="11" fill="var(--text-dim)">适合大屏投屏</text>
+
+          <rect x="200" y="93" width="150" height="36" rx="6" fill="var(--surface-subtle)" stroke="var(--border-strong)"/>
+          <text x="275" y="115" text-anchor="middle" font-size="11.5" fill="var(--text)">单接口全量拉取</text>
+          <line x1="350" y1="111" x2="395" y2="111" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr3)"/>
+
+          <rect x="400" y="93" width="310" height="36" rx="6" fill="var(--risk-soft)" stroke="var(--risk)"/>
+          <text x="555" y="115" text-anchor="middle" font-size="11.5" fill="var(--risk)">一次聚合 15+ 张表（瓶颈：最慢一张表拖死首屏）</text>
+          <text x="726" y="115" font-size="11.5" font-weight="600" fill="var(--warn)">翻找负担重</text>
+        </g>
+
+        <g data-for="d3-c">
+          <rect x="14" y="150" width="852" height="58" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <text x="32" y="175" font-size="13" font-weight="700" fill="var(--text)">方案 C · 日级预聚合表</text>
+          <text x="32" y="193" font-size="11" fill="var(--text-dim)">海量跨年最快</text>
+
+          <rect x="200" y="161" width="150" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/>
+          <text x="275" y="183" text-anchor="middle" font-size="11.5" fill="var(--warn)">新建汇总表 + Worker</text>
+          <line x1="350" y1="179" x2="395" y2="179" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr3)"/>
+
+          <rect x="400" y="161" width="310" height="36" rx="6" fill="var(--warn-soft)" stroke="var(--warn)"/>
+          <text x="555" y="183" text-anchor="middle" font-size="11.5" fill="var(--warn)">查询期拼接「历史汇总 + 今日实时」双口径</text>
+          <text x="726" y="183" font-size="11.5" font-weight="600" fill="var(--risk)">维护与对账成本高</text>
+        </g>
+      </svg>
+      <p class="diagram-caption" data-caption="d3">
+        <strong>可逆性说明：</strong>方案 A 在 Service 层封装查询，未来数据涨到千万级时可无缝下沉为预聚合表，前端零改动。
+      </p>
+    </div>
+
+    <div class="options-grid">
+      <button type="button" class="option-card" data-option="d3-a" data-rec="true">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 A：分域懒加载 API + 多 Tab 工作台</span></div>
+          <span class="badge badge-rec">AI 推荐</span>
+        </div>
+        <p class="opt-desc">6 个只读端点按 Tab 按需加载 + 60s 内存缓存，复用现有监控视觉组件，零新增表与前端依赖。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">上线最快</span>
+          <span class="metric-chip ok">未来可平滑升级 C</span>
+          <span class="metric-chip ok">各域互不拖慢</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d3-b" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 B：单页长卷大屏 + 单接口全量返回</span></div>
+          <span class="badge badge-warn">投屏向</span>
+        </div>
+        <p class="opt-desc">所有 6 大域图表纵向一页平铺，单接口返回全部数据，适合电视/监控大屏常驻展示。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip risk">首屏易被慢表卡死</span>
+          <span class="metric-chip warn">日常查找偏累</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d3-c" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 C：新建日级预聚合表 + 定时汇总 Worker</span></div>
+          <span class="badge badge-warn">重架构</span>
+        </div>
+        <p class="opt-desc">页面同方案 A，但新增汇总表、历史回填脚本和定时任务，支撑亿级调用与跨年秒查。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">超大数据量最快</span>
+          <span class="metric-chip risk">双口径拼接难维护</span>
+          <span class="metric-chip warn">工期翻倍</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="assumptions-box">
+      <div class="assumptions-title">
+        核对 AI 隐含假设 <span>默认「✓ 成立」，若与你的真实业务不符，请点右侧「✕ 不成立」</span>
+      </div>
+      <div class="assumption-list">
+        <div class="assumption-row" data-assumption-decision="d3" data-assumption-text="当前核心调用表数据量在百万级以内，直查 SQL + 60s 缓存足够快">
+          <span class="assumption-text">假设：平台刚推广不久，<strong>核心调用表近期在百万行以内</strong>，加索引直查 + 60s 缓存足够快（若已有千万级流水，应直接考虑方案 C）。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+        <div class="assumption-row" data-assumption-decision="d3" data-assumption-text="使用场景以电脑端日常复盘排查为主，而非办公室大屏投屏">
+          <span class="assumption-text">假设：主要场景是<strong>电脑端日常运营复盘与下钻排查</strong>，而不是挂在墙上的一屏投屏。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-row">
+      <label for="note-d3">补充隐藏背景 / 自定义要求（可选）</label>
+      <input class="note-input" id="note-d3" data-note="d3" placeholder="例如：需要支持导出 CSV 或将缓存改为 5 分钟...">
+    </div>
+  </section>
+
+  <!-- D4 -->
+  <section class="decision-card" id="d4" data-decision="d4">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="d-num">D4</span>
+        <h2>看板入口挂在哪里最顺手？</h2>
+      </div>
+      <span class="mode-tag">单选</span>
+    </div>
+
+    <div class="concept-box">
+      <div class="concept-label">先说人话 · 三种导航位置的直观区别</div>
+      <p>
+        现有 <code>/overview</code>（治理总览）偏向“待审批、异常提醒、健康快照”，直接硬塞 6 大运营域会让首屏信息过载；作为「平台总览」下的并列独立页（<code>/overview/analytics</code>），既一眼能找到，又不打乱原有治理动线。
+      </p>
+    </div>
+
+    <div class="diagram-stage">
+      <svg viewBox="0 0 880 140" aria-label="侧边栏入口对比">
+        <g data-for="d4-sibling">
+          <rect x="18" y="16" width="265" height="106" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="34" y="40" font-size="12.5" font-weight="700" fill="var(--accent)">方案 A · 平台总览下并列独立页</text>
+          <text x="34" y="66" font-size="12" fill="var(--text-dim)">▸ 平台总览</text>
+          <text x="52" y="86" font-size="12" fill="var(--text-dim)">• 治理总览 (/overview)</text>
+          <text x="52" y="106" font-size="12" font-weight="700" fill="var(--accent)">• 运营看板 (/overview/analytics) ← 新增</text>
+        </g>
+
+        <g data-for="d4-replace">
+          <rect x="307" y="16" width="265" height="106" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <text x="323" y="40" font-size="12.5" font-weight="700" fill="var(--text)">方案 B · 直接改造 /overview</text>
+          <text x="323" y="66" font-size="12" fill="var(--text-dim)">▸ 平台总览 (/overview)</text>
+          <text x="341" y="86" font-size="12" fill="var(--warn)">• 混合展示治理待办 + 运营图表</text>
+          <text x="341" y="106" font-size="11.5" fill="var(--text-dim)">改动旧页面，原习惯受影响</text>
+        </g>
+
+        <g data-for="d4-audit">
+          <rect x="596" y="16" width="265" height="106" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <text x="612" y="40" font-size="12.5" font-weight="700" fill="var(--text)">方案 C · 放在「治理与审计」下</text>
+          <text x="612" y="66" font-size="12" fill="var(--text-dim)">▸ 治理与审计</text>
+          <text x="630" y="86" font-size="12" fill="var(--text-dim)">• 审计日志 (/audit)</text>
+          <text x="630" y="106" font-size="12" fill="var(--text)">• 运营分析（发现路径偏深）</text>
+        </g>
+      </svg>
+      <p class="diagram-caption" data-caption="d4">
+        <strong>结构影响：</strong>方案 A 零破坏现有 <code>/overview</code>，与单点网关监控页可双向一键跳转。
+      </p>
+    </div>
+
+    <div class="options-grid">
+      <button type="button" class="option-card" data-option="d4-sibling" data-rec="true">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 A：「平台总览」下新增独立页 /overview/analytics</span></div>
+          <span class="badge badge-rec">AI 推荐</span>
+        </div>
+        <p class="opt-desc">与「治理总览」并列，入口靠前、职责清晰，完全不破坏原有页面。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip ok">入口显眼</span>
+          <span class="metric-chip ok">零回归风险</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d4-replace" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 B：直接升级改造现有 /overview</span></div>
+        </div>
+        <p class="opt-desc">进控制台第一眼就是运营数据，但需重新融合现有治理待办与健康卡片。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip warn">首屏易信息过载</span>
+          <span class="metric-chip warn">需改旧页面</span>
+        </div>
+      </button>
+
+      <button type="button" class="option-card" data-option="d4-audit" data-rec="false">
+        <div class="opt-top">
+          <div class="opt-radio-row"><span class="opt-check"></span><span class="opt-title">方案 C：归入「治理与审计」二级菜单</span></div>
+        </div>
+        <p class="opt-desc">偏后台运维视角，适合把运营看板定位成低频复盘工具而非高频总览。</p>
+        <div class="opt-metrics">
+          <span class="metric-chip">定位偏运维</span>
+          <span class="metric-chip warn">发现路径偏深</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="assumptions-box">
+      <div class="assumptions-title">
+        核对 AI 隐含假设 <span>默认「✓ 成立」，若与你的真实业务不符，请点右侧「✕ 不成立」</span>
+      </div>
+      <div class="assumption-list">
+        <div class="assumption-row" data-assumption-decision="d4" data-assumption-text="现有 /overview 治理总览仍需保留为默认首页，不宜直接替换">
+          <span class="assumption-text">假设：现有 <code>/overview</code> 治理总览仍需保留原样，<strong>不应直接被运营看板取代</strong>。</span>
+          <div class="assumption-toggle" role="group" aria-label="假设是否成立">
+            <button type="button" class="toggle-btn is-active-ok" data-val="ok">✓ 成立</button>
+            <button type="button" class="toggle-btn" data-val="no">✕ 不成立</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-row">
+      <label for="note-d4">补充隐藏背景 / 自定义要求（可选）</label>
+      <input class="note-input" id="note-d4" data-note="d4" placeholder="例如：首期先做前 4 个核心 Tab...">
+    </div>
+  </section>
+
+  <section class="global-note-card">
+    <h3>全局补充说明（可选）</h3>
+    <input class="note-input" id="global-note" placeholder="有上面没覆盖到的业务背景、排期约束或指标增删，写在这里会一并复制给 Agent">
+  </section>
+</div>
+
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="progress-meta">
+      <span class="progress-pill" id="progress-pill">已决定 0 / 4 项</span>
+      <span id="progress-hint" style="color: var(--text-dim);">点选每题卡片即可实时联动上方图示</span>
+    </div>
+    <div class="sticky-actions">
+      <button class="btn" id="btn-preview" type="button">预览复制文本</button>
+      <button class="btn btn-primary" id="btn-copy" type="button">一键复制决策给 Agent</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title">即将复制给 Agent 的结构化决策</h3>
+      <button class="btn" id="btn-close-modal" type="button">关闭</button>
+    </div>
+    <pre class="preview-pre" id="preview-pre"></pre>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-primary" id="btn-copy-modal" type="button">复制并关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BOARD_TITLE = "AI 研发中台 · 平台运营数据看板";
+const DECISIONS = [
+  {
+    id: "d1",
+    title: "权限与数据范围",
+    rec: ["d1-scoped"],
+    options: {
+      "d1-admin": {
+        label: "方案 A：仅超管 / 平台管理员可见全平台",
+        caption: "已选方案 A：去掉跨范围权限裁剪层，单权限直查全表；无 project_id 的个人指标在项目筛选下标注「全平台口径」。"
+      },
+      "d1-scoped": {
+        label: "方案 B：超管看全平台 + 项目管理员看所管范围",
+        caption: "已选方案 B：新增黄色「跨范围权限裁剪层」，按管辖项目过滤数据，需额外定义多项目成员个人行为的归属规则。"
+      }
+    }
+  },
+  {
+    id: "d2",
+    title: "2 处历史数据缺口处理",
+    rec: ["d2-track"],
+    options: {
+      "d2-track": {
+        label: "方案 A：存量数据出完整看板 + 顺手补 2 处轻埋点",
+        caption: "已选方案 A：复用现有 audit_events 表追加登录与下载事件（零建表），上线日起即拥有完整日趋势。"
+      },
+      "d2-readonly": {
+        label: "方案 B：严格只读现有库，不碰任何写逻辑",
+        caption: "已选方案 B：绝对零侵入现有写链路，看板仅基于现有调用流水展示活跃用户趋势。"
+      }
+    }
+  },
+  {
+    id: "d3",
+    title: "后端聚合与前端展示架构",
+    rec: ["d3-a"],
+    options: {
+      "d3-a": {
+        label: "方案 A：分域懒加载 API + 多 Tab 工作台",
+        caption: "已选方案 A：6 个只读端点按 Tab 懒加载 + 60s 内存缓存，零新表；未来数据量暴增可平滑下沉预聚合。"
+      },
+      "d3-b": {
+        label: "方案 B：单页长卷大屏 + 单接口全量返回",
+        caption: "已选方案 B：单接口一次聚合 15+ 张表，一页平铺展示；注意最慢的一张表会决定首屏加载耗时。"
+      },
+      "d3-c": {
+        label: "方案 C：新建日级预聚合表 + 定时汇总 Worker",
+        caption: "已选方案 C：新建日汇总表与回填 Worker，查询时拼接「历史汇总 + 今日实时」双口径，跨年大数据最快但维护最重。"
+      }
+    }
+  },
+  {
+    id: "d4",
+    title: "控制台入口位置",
+    rec: ["d4-sibling"],
+    options: {
+      "d4-sibling": {
+        label: "方案 A：「平台总览」下新增独立页 /overview/analytics",
+        caption: "已选方案 A：与现有治理总览并列，入口靠前且零破坏旧页面。"
+      },
+      "d4-replace": {
+        label: "方案 B：直接升级改造现有 /overview",
+        caption: "已选方案 B：改造现有首页为运营看板，需重新融合原治理待办与健康快照。"
+      },
+      "d4-audit": {
+        label: "方案 C：归入「治理与审计」二级菜单",
+        caption: "已选方案 C：挂在治理与审计域下，定位偏后台运维分析。"
+      }
+    }
+  }
+];
+
+const state = { selected: {}, rejected: {}, notes: {}, globalNote: "" };
+
+function updateDecisionUI(d) {
+  const card = document.querySelector(`[data-decision="${d.id}"]`);
+  const picks = state.selected[d.id] || [];
+  card.querySelectorAll(".option-card").forEach(btn => {
+    btn.classList.toggle("is-selected", picks.includes(btn.dataset.option));
+  });
+  card.querySelectorAll("svg g[data-for]").forEach(g => {
+    if (picks.length === 0) g.classList.remove("is-dimmed");
+    else {
+      const targets = g.dataset.for.split(/\s+/);
+      g.classList.toggle("is-dimmed", !picks.some(p => targets.includes(p)));
+    }
+  });
+  const cap = card.querySelector(`[data-caption="${d.id}"]`);
+  if (cap && picks.length === 1 && d.options[picks[0]]) {
+    cap.innerHTML = `<strong>当前已选影响：</strong>${d.options[picks[0]].caption}`;
+  }
+  const nav = document.querySelector(`[data-nav="${d.id}"]`);
+  if (nav) {
+    nav.classList.toggle("is-done", picks.length > 0);
+    nav.classList.toggle("has-reject", (state.rejected[d.id] || []).length > 0);
+  }
+}
+
+function updateProgress() {
+  const done = DECISIONS.filter(d => (state.selected[d.id] || []).length > 0).length;
+  const total = DECISIONS.length;
+  const pill = document.getElementById("progress-pill");
+  const hint = document.getElementById("progress-hint");
+  pill.textContent = `已决定 ${done} / ${total} 项`;
+  pill.classList.toggle("is-all", done === total);
+  if (done === total) hint.textContent = "全部决策已完成，点击右侧按钮一键复制回对话";
+  else {
+    const missing = DECISIONS.filter(d => !(state.selected[d.id] || []).length).map(d => d.id.toUpperCase());
+    hint.textContent = `待选：${missing.join("、")}`;
+  }
+}
+
+function buildMarkdown() {
+  const lines = [`### 方案决策结果：${BOARD_TITLE}`, ""];
+  DECISIONS.forEach(d => {
+    const picks = state.selected[d.id] || [];
+    const pickText = picks.length ? picks.map(id => `\`${d.options[id].label}\` (${id})`).join(" + ") : "`暂未选择`";
+    lines.push(`- **${d.id.toUpperCase()} · ${d.title}**：${pickText}`);
+    const rej = state.rejected[d.id] || [];
+    if (rej.length) lines.push(`  - 推翻的 AI 假设：${rej.join("；")}`);
+    const note = (state.notes[d.id] || "").trim();
+    if (note) lines.push(`  - 补充说明：${note}`);
+  });
+  const gn = state.globalNote.trim();
+  if (gn) lines.push("", `> 全局补充：${gn}`);
+  return lines.join("\n");
+}
+
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+DECISIONS.forEach(d => {
+  const card = document.querySelector(`[data-decision="${d.id}"]`);
+  card.querySelectorAll(".option-card").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.selected[d.id] = [btn.dataset.option];
+      updateDecisionUI(d);
+      updateProgress();
+    });
+  });
+
+  // Intuitive two-state assumption toggles: [✓ 成立] / [✕ 不成立]
+  card.querySelectorAll(`.assumption-row[data-assumption-decision="${d.id}"]`).forEach(row => {
+    const okBtn = row.querySelector('[data-val="ok"]');
+    const noBtn = row.querySelector('[data-val="no"]');
+    const syncRejected = () => {
+      state.rejected[d.id] = [...card.querySelectorAll(`.assumption-row.is-rejected`)]
+        .map(r => r.dataset.assumptionText);
+      updateDecisionUI(d);
+    };
+    okBtn.addEventListener("click", () => {
+      row.classList.remove("is-rejected");
+      okBtn.classList.add("is-active-ok");
+      noBtn.classList.remove("is-active-no");
+      syncRejected();
+    });
+    noBtn.addEventListener("click", () => {
+      row.classList.add("is-rejected");
+      okBtn.classList.remove("is-active-ok");
+      noBtn.classList.add("is-active-no");
+      syncRejected();
+    });
+  });
+
+  const noteEl = card.querySelector(`[data-note="${d.id}"]`);
+  if (noteEl) noteEl.addEventListener("input", () => { state.notes[d.id] = noteEl.value; });
+});
+
+document.getElementById("global-note").addEventListener("input", e => { state.globalNote = e.target.value; });
+document.getElementById("btn-apply-rec").addEventListener("click", () => {
+  DECISIONS.forEach(d => {
+    if (!(state.selected[d.id] || []).length) {
+      state.selected[d.id] = [...d.rec];
+      updateDecisionUI(d);
+    }
+  });
+  updateProgress();
+});
+document.getElementById("btn-theme").addEventListener("click", e => {
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+  e.target.textContent = dark ? "切换深色模式" : "切换浅色模式";
+});
+
+async function handleCopy(btn) {
+  const ok = await copyTextSafe(buildMarkdown());
+  const old = btn.textContent;
+  btn.textContent = ok ? "已复制！可直接粘回对话" : "复制失败，请点预览手动复制";
+  if (ok) btn.classList.add("is-copied");
+  setTimeout(() => { btn.textContent = old; btn.classList.remove("is-copied"); }, 2400);
+}
+document.getElementById("btn-copy").addEventListener("click", e => handleCopy(e.target));
+
+const modal = document.getElementById("preview-modal");
+document.getElementById("btn-preview").addEventListener("click", () => {
+  document.getElementById("preview-pre").textContent = buildMarkdown();
+  modal.classList.add("is-open");
+});
+document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.remove("is-open"));
+modal.addEventListener("click", e => { if (e.target === modal) modal.classList.remove("is-open"); });
+document.getElementById("btn-copy-modal").addEventListener("click", async e => {
+  await handleCopy(e.target);
+  setTimeout(() => modal.classList.remove("is-open"), 600);
+});
+updateProgress();
+</script>
+</body>
+</html>
